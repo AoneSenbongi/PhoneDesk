@@ -164,6 +164,7 @@ namespace PhoneDesk {
    if(window==IntPtr.Zero) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
    callback=WindowProc; Native.Subclass(window,-4,callback);
    var systemMenu=Native.GetSystemMenu(window,false);Native.AppendMenu(systemMenu,0x0800,UIntPtr.Zero,"");Native.AppendMenu(systemMenu,0,new UIntPtr(0x1F00),"詳細");
+   Native.AppendMenu(systemMenu,0,new UIntPtr(0x1F10),"最前面に固定");
    detailsPanel=Native.CreateWindowEx(0,"STATIC","",0x52000000,0,0,594,251,window,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
    panelCallback=delegate(IntPtr h,uint m,IntPtr w,IntPtr l){
     try {
@@ -240,6 +241,12 @@ namespace PhoneDesk {
      if(m==0x002B&&w.ToInt32()==22){AudioSwitch.Draw(l,Program.WifiDebug,font,"WiFiデバッグ");return new IntPtr(1);}
     if(m==0x0114&&l==controls[13]){QueueAudio(Selected(),Native.SendMessage(controls[13],0x0400,IntPtr.Zero,IntPtr.Zero).ToInt32().ToString());if((w.ToInt32()&65535)==8)FocusStream();return IntPtr.Zero;}
     if(m==0x0007&&active!=null&&active.Viewer!=null){active.Viewer.Focus();return IntPtr.Zero;}
+    if(m==0x0112&&(w.ToInt64()&0xFFF0)==0x1F10){
+     bool pinned=(Native.GetStyle(window,-20).ToInt64()&8)!=0; // GWL_EXSTYLE, WS_EX_TOPMOST
+     if(Native.SetWindowPos(window,new IntPtr(pinned?-2:-1),0,0,0,0,0x0013))
+      Native.CheckMenuItem(Native.GetSystemMenu(window,false),0x1F10,pinned?0u:8u);
+     return IntPtr.Zero;
+    }
     if(m==0x0112&&(w.ToInt64()&0xFFF0)==0x1F00){ToggleDetails();return IntPtr.Zero;}
     if(m==0x0005){LayoutShell();return IntPtr.Zero;}
     if(active!=null&&active.Viewer!=null&&(m==0x0024||m==0x0214))return active.Viewer.Geometry(m,w,l);

@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using PhoneDesk;
 class ShellTests {
+ [DllImport("user32.dll")]static extern uint GetMenuState(IntPtr menu,uint id,uint flags);
  [DllImport("user32.dll")]static extern uint GetSysColor(int index);
  [DllImport("gdi32.dll")]static extern IntPtr CreateCompatibleDC(IntPtr dc);
  [DllImport("gdi32.dll")]static extern IntPtr CreateCompatibleBitmap(IntPtr dc,int w,int h);
@@ -20,6 +21,14 @@ class ShellTests {
   TestDesktop.Enter();
   var app=new App();app.InitializeWindow();var shell=Field(app,"window");var panel=Field(app,"detailsPanel");
   try{
+   var menu=Native.GetSystemMenu(shell,false);
+   for(int i=0;i<3;i++){
+    bool pinned=i==1;
+    if(i>0)Native.SendMessage(shell,0x0112,new IntPtr(0x1F10),IntPtr.Zero);
+    uint state=GetMenuState(menu,0x1F10,0);
+    Check(state!=uint.MaxValue&&((state&8)!=0)==pinned,"Topmost menu check");
+    Check(((Native.GetStyle(shell,-20).ToInt64()&8)!=0)==pinned,"Topmost window style");
+   }
    Native.ShowWindow(shell,3);Native.SendMessage(shell,5,IntPtr.Zero,IntPtr.Zero);
    Native.Rect client,details;Native.GetClientRect(shell,out client);Native.GetClientRect(panel,out details);
    Check(details.Right==client.Right&&details.Bottom==client.Bottom,"Waiting panel must cover maximized shell");
@@ -76,7 +85,7 @@ class ShellTests {
    Check((Native.GetStyle(shell,-16).ToInt64()&0x01000000)!=0,"finishing the drag re-maximizes the shell");
    Check(viewer.DetailsWidth==maximized+50,"maximized drag still changes the details width");
    activeField.SetValue(app,null);viewer.Dispose();Native.DestroyWindow(stream);
-   Console.WriteLine("PASS: waiting/maximized shell background (25 checks)");
+   Console.WriteLine("PASS: shell layout and topmost toggle");
   }finally{Native.DestroyWindow(shell);var font=Field(app,"font");Native.DeleteObject(font);GC.KeepAlive(app);}
  }
 }
