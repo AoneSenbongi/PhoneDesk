@@ -11,7 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("PhoneDesk")]
-[assembly: System.Reflection.AssemblyVersion("1.0.23.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.25.0")]
 namespace PhoneDesk {
  static class Native {
   internal delegate IntPtr WndProc(IntPtr h,uint m,IntPtr w,IntPtr l);
