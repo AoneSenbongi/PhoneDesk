@@ -26,7 +26,8 @@ class ViewerTests {
   Native.WndProc shellHandler=delegate(IntPtr h,uint m,IntPtr w,IntPtr l){if(current!=null){if(m==0x0005)current.Resize();if(m==0x0024||m==0x0214)return current.Geometry(m,w,l);}return Native.DefWindowProc(h,m,w,l);};
   Native.Subclass(shell,-4,shellHandler);
   using(var viewer=new Viewer(shell,child,IntPtr.Zero,delegate(string mode){},delegate{})) {
-   current=viewer;viewer.Fit(420);viewer.Reveal();
+   // Keep the initial portrait frame below the work-area height limit.
+   current=viewer;viewer.Fit(300);viewer.Reveal();
    Check(viewer.VideoWidth>0,"video fills available width");
    Check(Native.GetParent(viewer.Window)==shell,"viewer reuses existing top-level shell");
    Check(Native.GetParent(child)==viewer.Window,"stream is a child of viewer");
